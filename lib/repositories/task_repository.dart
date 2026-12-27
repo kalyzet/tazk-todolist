@@ -102,6 +102,18 @@ class TaskRepository {
     );
     return maps.map((map) => Task.fromMap(map)).toList();
   }
+
+  /// Remove group assignment from all tasks belonging to the given group
+  /// Returns the number of tasks released from the group
+  Future<int> clearGroup(int groupId) async {
+    final db = await _databaseHelper.database;
+    return await db.update(
+      DatabaseHelper.tasksTable,
+      {'group_id': null},
+      where: 'group_id = ?',
+      whereArgs: [groupId],
+    );
+  }
   
   /// Find all tasks (used for backup operations)
   Future<List<Task>> findAll() async {

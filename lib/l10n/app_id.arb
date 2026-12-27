@@ -593,5 +593,41 @@
   "addTask": "Tambah Tugas",
   "@addTask": {
     "description": "Add task button"
+  },
+  "importGroupNameTitle": "Masukkan Nama Grup",
+  "@importGroupNameTitle": {
+    "description": "Dialog title when backup contains grouped tasks without group names"
+  },
+  "importGroupNamePrompt": "File backup berisi tugas yang berkelompok, tetapi tidak menyimpan nama grupnya. Masukkan nama grup agar tugas-tugas tersebut masuk ke dalam grup:",
+  "@importGroupNamePrompt": {
+    "description": "Prompt asking for a group name during import"
+  },
+  "importGroupNameHint": "Contoh: PKL",
+  "@importGroupNameHint": {
+    "description": "Hint text for the group name input"
+  },
+  "folder": "Folder",
+  "@folder": {
+    "description": "Folder section label on task detail"
+  },
+  "selectFolder": "Pilih Folder",
+  "@selectFolder": {
+    "description": "Move-to-folder bottom sheet title"
+  },
+  "moveToFolder": "Pindahkan ke Folder",
+  "@moveToFolder": {
+    "description": "Move task to folder button"
+  },
+  "noFolder": "Tanpa Folder",
+  "@noFolder": {
+    "description": "Option to remove a task from its folder"
+  },
+  "folderMoved": "Tugas berhasil dipindahkan",
+  "@folderMoved": {
+    "description": "Success message after moving a task to a folder"
+  },
+  "noFoldersAvailable": "Belum ada folder yang tersedia",
+  "@noFoldersAvailable": {
+    "description": "Shown when no folders match the current filter"
   }
 }

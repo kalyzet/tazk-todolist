@@ -448,4 +448,32 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get addTaskOrGroup => 'Pilih Aksi';
+
+  @override
+  String get importGroupNameTitle => 'Masukkan Nama Grup';
+
+  @override
+  String get importGroupNamePrompt =>
+      'File backup berisi tugas yang berkelompok, tetapi tidak menyimpan nama grupnya. Masukkan nama grup agar tugas-tugas tersebut masuk ke dalam grup:';
+
+  @override
+  String get importGroupNameHint => 'Contoh: PKL';
+
+  @override
+  String get folder => 'Folder';
+
+  @override
+  String get selectFolder => 'Pilih Folder';
+
+  @override
+  String get moveToFolder => 'Pindahkan ke Folder';
+
+  @override
+  String get noFolder => 'Tanpa Folder';
+
+  @override
+  String get folderMoved => 'Tugas berhasil dipindahkan';
+
+  @override
+  String get noFoldersAvailable => 'Belum ada folder yang tersedia';
 }

@@ -119,6 +119,11 @@ class TaskService {
     }
   }
 
+  /// Releases every task from the given group (used when a group is deleted)
+  Future<void> clearGroup(int groupId) async {
+    await _taskRepository.clearGroup(groupId);
+  }
+
   /// Retrieves tasks filtered by academic context
   /// 
   /// Requirements: 6.4

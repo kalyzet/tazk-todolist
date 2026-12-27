@@ -3,7 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/task_provider.dart';
 import '../../services/backup_service.dart';
 import '../../services/notification_service.dart';
 import '../../repositories/preferences_repository.dart';
@@ -143,8 +145,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final file = File(result.files.first.path!);
       final jsonData = await file.readAsString();
 
-      final importedCount = await _backupService.importFromJson(jsonData);
-      
+      // Older backups store group ids on tasks but never the group names;
+      // ask the user for a name so those tasks land in a folder.
+      final orphanGroupNames = await _collectOrphanGroupNames(jsonData);
+
+      if (!mounted) return;
+
+      final importedCount = await _backupService.importFromJson(
+        jsonData,
+        orphanGroupNames: orphanGroupNames,
+      );
+
+      // Refresh providers so imported tasks/groups appear without a restart
+      if (mounted) {
+        final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+        await taskProvider.loadGroups();
+        await taskProvider.refreshTasks();
+      }
+
       if (mounted) {
         _showSuccessSnackBar(l10n.importSuccess(importedCount));
       }
@@ -159,6 +177,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
         });
       }
     }
+  }
+
+  /// Detect group ids referenced by tasks but not defined in the file's
+  /// `groups` list, prompting the user for a name for each one.
+  Future<Map<int, String>> _collectOrphanGroupNames(String jsonData) async {
+    final names = <int, String>{};
+    try {
+      final data = jsonDecode(jsonData);
+      if (data is! Map<String, dynamic>) return names;
+      if (data['groups'] is List) return names; // groups defined in file
+
+      final tasks = data['tasks'];
+      if (tasks is! List) return names;
+
+      final orphanIds = <int>{};
+      for (final task in tasks) {
+        if (task is Map<String, dynamic> && task['group_id'] is int) {
+          orphanIds.add(task['group_id'] as int);
+        }
+      }
+
+      for (final id in orphanIds.toList()..sort()) {
+        final name = await _promptImportGroupName();
+        if (name == null || name.trim().isEmpty) {
+          break; // user dismissed the dialog: import without naming
+        }
+        names[id] = name.trim();
+      }
+    } catch (_) {
+      // Malformed payload is handled by importFromJson validation
+    }
+    return names;
+  }
+
+  /// Prompt for a group name during import.
+  /// Returns null when the dialog is dismissed.
+  Future<String?> _promptImportGroupName() async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.importGroupNameTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.importGroupNamePrompt),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: l10n.groupName,
+                hintText: l10n.importGroupNameHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: Text(l10n.continueButton),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return result;
   }
 
   void _showSuccessSnackBar(String message) {

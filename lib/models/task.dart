@@ -60,9 +60,12 @@ class Task {
   }
 
   /// Creates a copy of this task with updated fields
+  /// Set [clearGroup] to true to remove the task from its group
+  /// (needed because `groupId: null` alone is treated as "no change")
   Task copyWith({
     int? id,
     int? groupId,
+    bool clearGroup = false,
     String? name,
     String? courseName,
     String? instructorName,
@@ -75,7 +78,7 @@ class Task {
   }) {
     return Task(
       id: id ?? this.id,
-      groupId: groupId ?? this.groupId,
+      groupId: clearGroup ? null : (groupId ?? this.groupId),
       name: name ?? this.name,
       courseName: courseName ?? this.courseName,
       instructorName: instructorName ?? this.instructorName,

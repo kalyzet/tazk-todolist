@@ -36,6 +36,7 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
   String? _selectedSemester;
   String? _selectedPeriod;
   double _progress = 0.0;
+  int? _currentGroupId;
   bool _isLoading = false;
 
   @override
@@ -60,6 +61,7 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
     _selectedSemester = widget.task.semester;
     _selectedPeriod = widget.task.period;
     _progress = widget.task.progress.toDouble();
+    _currentGroupId = widget.task.groupId;
   }
 
   Future<void> _selectDeadline() async {
@@ -337,6 +339,135 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
         if (mounted && taskProvider.errorMessage != null) {
           _showErrorSnackBar(taskProvider.errorMessage!);
         }
+      }
+    } catch (e) {
+      if (mounted) {
+        _showErrorSnackBar('${l10n.taskUpdatedError}: ${e.toString()}');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  /// Display name of the folder the task currently belongs to
+  String _currentFolderName(AppLocalizations l10n) {
+    if (_currentGroupId == null) return l10n.noFolder;
+    final groups = Provider.of<TaskProvider>(context).groups;
+    for (final group in groups) {
+      if (group.id == _currentGroupId) return group.name;
+    }
+    return l10n.noFolder;
+  }
+
+  /// Open the popup list of folders this task can be moved to
+  Future<void> _showMoveToFolderSheet() async {
+    final l10n = AppLocalizations.of(context)!;
+    final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+    final availableGroups =
+        await taskProvider.getAvailableGroupsForSemester(widget.task.semester);
+
+    if (!mounted) return;
+
+    final result = await showModalBottomSheet<_MoveTarget>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final sheetTheme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(
+                  l10n.selectFolder,
+                  style: sheetTheme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (availableGroups.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    l10n.noFoldersAvailable,
+                    style: sheetTheme.textTheme.bodyMedium?.copyWith(
+                      color: sheetTheme.hintColor,
+                    ),
+                  ),
+                ),
+              ListTile(
+                leading: const Icon(Icons.folder_off_outlined),
+                title: Text(l10n.noFolder),
+                trailing: _currentGroupId == null
+                    ? Icon(Icons.check, color: sheetTheme.colorScheme.primary)
+                    : null,
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(const _MoveTarget(null)),
+              ),
+              ...availableGroups.map(
+                (group) => ListTile(
+                  leading: const Icon(Icons.folder_outlined),
+                  title: Text(group.name),
+                  subtitle: group.description != null &&
+                          group.description!.trim().isNotEmpty
+                      ? Text(group.description!)
+                      : null,
+                  trailing: _currentGroupId == group.id
+                      ? Icon(Icons.check, color: sheetTheme.colorScheme.primary)
+                      : null,
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(_MoveTarget(group.id)),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (result == null) return; // sheet dismissed without choosing
+    await _moveToFolder(result.groupId);
+  }
+
+  /// Move this task into [groupId] (null = remove from folder)
+  Future<void> _moveToFolder(int? groupId) async {
+    final l10n = AppLocalizations.of(context)!;
+    final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final updated = await taskProvider.updateTask(
+        groupId == null
+            ? widget.task.copyWith(clearGroup: true)
+            : widget.task.copyWith(groupId: groupId),
+      );
+
+      if (!mounted) return;
+
+      if (updated != null) {
+        // Keep this screen's copy in sync so a later save keeps the folder
+        widget.task.groupId = groupId;
+        setState(() {
+          _currentGroupId = groupId;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.folderMoved),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else if (taskProvider.errorMessage != null) {
+        _showErrorSnackBar(taskProvider.errorMessage!);
       }
     } catch (e) {
       if (mounted) {
@@ -653,9 +784,56 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
                 ),
               ),
             ),
-            
+
+            const SizedBox(height: 16),
+
+            // Folder (group) section
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.folder_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.folder,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _currentFolderName(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _isLoading ? null : _showMoveToFolderSheet,
+                    icon: const Icon(Icons.drive_file_move_outlined, size: 18),
+                    label: Text(l10n.moveToFolder),
+                  ),
+                ],
+              ),
+            ),
+
             const SizedBox(height: 24),
-            
+
             // Help text
             Container(
               padding: const EdgeInsets.all(12),
@@ -721,4 +899,12 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
       ),
     );
   }
+}
+
+/// Destination chosen in the move-to-folder sheet.
+/// A null result from the sheet means "dismissed"; a non-null [_MoveTarget]
+/// with a null [groupId] means "remove from folder".
+class _MoveTarget {
+  final int? groupId;
+  const _MoveTarget(this.groupId);
 }

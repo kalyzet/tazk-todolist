@@ -130,12 +130,13 @@ class TaskProvider extends ChangeNotifier {
     _clearError();
 
     try {
+      // Release all tasks from the group first (DB + memory)
+      await _taskService.clearGroup(groupId);
       await _groupService.deleteGroup(groupId);
       _groups.removeWhere((g) => g.id == groupId);
-      // Also update local tasks whose groupId was in this group
       for (var i = 0; i < _tasks.length; i++) {
         if (_tasks[i].groupId == groupId) {
-          _tasks[i] = _tasks[i].copyWith(groupId: null);
+          _tasks[i] = _tasks[i].copyWith(clearGroup: true);
         }
       }
       notifyListeners();
@@ -166,6 +167,34 @@ class TaskProvider extends ChangeNotifier {
     }
     int completed = groupTasks.where((t) => t.progress == 100).length;
     return {'completed': completed, 'total': groupTasks.length};
+  }
+
+  /// Groups available to receive a task of [semester]: folders that already
+  /// contain at least one task of that semester, plus folders with no tasks.
+  /// Checked across every semester (not just the active context).
+  Future<List<TaskGroup>> getAvailableGroupsForSemester(String semester) async {
+    try {
+      final allGroups = await _groupService.getAllGroups();
+      final allTasks = await _taskService.getAllTasks();
+
+      final groupsWithSemesterTask = <int>{};
+      for (final task in allTasks) {
+        if (task.groupId != null && task.semester == semester) {
+          groupsWithSemesterTask.add(task.groupId!);
+        }
+      }
+
+      return allGroups.where((group) {
+        final id = group.id;
+        if (id == null) return false;
+        if (groupsWithSemesterTask.contains(id)) return true;
+        // Folders without tasks are available in every semester
+        return !allTasks.any((task) => task.groupId == id);
+      }).toList();
+    } catch (e) {
+      _setError('Gagal memuat folder: ${e.toString()}');
+      return <TaskGroup>[];
+    }
   }
 
   /// Switch to a new academic context

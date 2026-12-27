@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../lib/services/backup_service.dart';
 import '../../lib/repositories/task_repository.dart';
+import '../../lib/repositories/task_group_repository.dart';
 import '../../lib/models/task.dart';
+import '../../lib/models/task_group.dart';
 import '../../lib/database/database_helper.dart';
 
 void main() {
@@ -297,6 +299,187 @@ void main() {
         expect(finalCountAfterSecondImport, equals(finalCount),
                reason: 'Task count should not change after second import');
       }
+    });
+  });
+
+  group('Import restore guarantees', () {
+    late TaskGroupRepository groupRepository;
+
+    setUp(() {
+      groupRepository = TaskGroupRepository();
+    });
+
+    Map<String, dynamic> taskJson({
+      required String name,
+      required DateTime deadline,
+      int? groupId,
+      int progress = 50,
+      String semester = 'Semester 1',
+      String period = 'UTS',
+    }) {
+      return {
+        'group_id': groupId,
+        'name': name,
+        'course_name': 'Mata Kuliah',
+        'instructor_name': 'Dosen',
+        'deadline': deadline.toIso8601String(),
+        'semester': semester,
+        'period': period,
+        'progress': progress,
+        'created_at': deadline.toIso8601String(),
+        'updated_at': deadline.toIso8601String(),
+      };
+    }
+
+    Map<String, dynamic> payload(List<Map<String, dynamic>> tasks,
+        {List<Map<String, dynamic>>? groups}) {
+      return {
+        'version': '1.0',
+        'exported_at': DateTime.now().toIso8601String(),
+        if (groups != null) 'groups': groups,
+        'tasks': tasks,
+      };
+    }
+
+    test('tasks with past deadlines are restored (not skipped)', () async {
+      final pastDeadline = DateTime.now().subtract(const Duration(days: 90));
+      final json = jsonEncode(payload([
+        taskJson(name: 'Tugas September', deadline: pastDeadline, progress: 40),
+      ]));
+
+      final importedCount = await backupService.importFromJson(json);
+
+      expect(importedCount, equals(1),
+             reason: 'Historical tasks must be restorable from a backup');
+      final allTasks = await taskRepository.findAll();
+      expect(allTasks, hasLength(1));
+      expect(allTasks.first.name, equals('Tugas September'));
+      expect(allTasks.first.progress, equals(40));
+    });
+
+    test('export contains groups so folders survive backups', () async {
+      final groupId = await groupRepository.insert(
+        TaskGroup(name: 'PKL', description: 'Proyek akhir'),
+      );
+      await taskRepository.insert(Task(
+        groupId: groupId,
+        name: 'Tugas PKL',
+        courseName: 'Mata Kuliah',
+        instructorName: 'Dosen',
+        deadline: DateTime.now().add(const Duration(days: 10)),
+        semester: 'Semester 1',
+        period: 'UTS',
+      ));
+
+      final json = await backupService.exportToJson();
+      final data = jsonDecode(json) as Map<String, dynamic>;
+
+      expect(data['version'], equals('2.0'));
+      expect(data['groups'], isA<List>());
+      final groups = data['groups'] as List;
+      expect(groups, hasLength(1));
+      expect((groups.first as Map<String, dynamic>)['name'], equals('PKL'));
+    });
+
+    test('import creates groups from file and assigns tasks, re-import '
+         'creates no duplicates', () async {
+      final deadline = DateTime.now().add(const Duration(days: 30));
+      final json = jsonEncode(payload(
+        [taskJson(name: 'Tugas PKL', deadline: deadline, groupId: 7)],
+        groups: [
+          {
+            'id': 7,
+            'name': 'PKL',
+            'description': null,
+            'created_at': DateTime.now().toIso8601String(),
+            'updated_at': DateTime.now().toIso8601String(),
+          },
+        ],
+      ));
+
+      final importedCount = await backupService.importFromJson(json);
+      expect(importedCount, equals(1));
+
+      final groups = await groupRepository.findAll();
+      expect(groups, hasLength(1));
+      expect(groups.first.name, equals('PKL'));
+
+      final tasks = await taskRepository.findAll();
+      expect(tasks, hasLength(1));
+      expect(tasks.first.groupId, equals(groups.first.id));
+
+      // Re-import the exact same file: nothing new, no extra group
+      final secondCount = await backupService.importFromJson(json);
+      expect(secondCount, equals(0));
+      expect(await groupRepository.count(), equals(1));
+      expect(await taskRepository.count(), equals(1));
+    });
+
+    test('older backups without group names can create a group via '
+         'orphanGroupNames', () async {
+      final deadline = DateTime.now().add(const Duration(days: 30));
+      final json = jsonEncode(payload([
+        taskJson(name: 'Tugas PKL', deadline: deadline, groupId: 2),
+      ]));
+
+      final importedCount = await backupService.importFromJson(
+        json,
+        orphanGroupNames: {2: 'PKL'},
+      );
+
+      expect(importedCount, equals(1));
+      final groups = await groupRepository.findAll();
+      expect(groups, hasLength(1));
+      expect(groups.first.name, equals('PKL'));
+
+      final tasks = await taskRepository.findAll();
+      expect(tasks.first.groupId, equals(groups.first.id));
+
+      // Re-import with the same group name: reused, never duplicated
+      final secondCount = await backupService.importFromJson(
+        json,
+        orphanGroupNames: {2: 'PKL'},
+      );
+      expect(secondCount, equals(0));
+      expect(await groupRepository.count(), equals(1));
+      expect(await taskRepository.count(), equals(1));
+    });
+
+    test('duplicate task already in DB gets its missing group backfilled '
+         'without inserting a new task', () async {
+      final deadline = DateTime.now().add(const Duration(days: 30));
+      final existing = Task(
+        name: 'Tugas PKL',
+        courseName: 'Mata Kuliah',
+        instructorName: 'Dosen',
+        deadline: deadline,
+        semester: 'Semester 1',
+        period: 'UTS',
+        progress: 10,
+      );
+      await taskRepository.insert(existing);
+
+      final json = jsonEncode(payload([
+        taskJson(name: 'Tugas PKL', deadline: deadline, groupId: 3),
+      ]));
+
+      final importedCount = await backupService.importFromJson(
+        json,
+        orphanGroupNames: {3: 'PKL'},
+      );
+
+      expect(importedCount, equals(0),
+             reason: 'Duplicate must never be inserted again');
+      expect(await taskRepository.count(), equals(1),
+             reason: 'Task count must stay unchanged');
+
+      final groups = await groupRepository.findAll();
+      expect(groups, hasLength(1));
+      final tasks = await taskRepository.findAll();
+      expect(tasks.first.groupId, equals(groups.first.id),
+             reason: 'Existing task should be moved into the group');
+      expect(tasks.first.progress, equals(10),
+             reason: 'Existing task data must not be overwritten');
     });
   });
 }

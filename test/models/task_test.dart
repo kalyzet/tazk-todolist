@@ -390,6 +390,34 @@ void main() {
         expect(task.validatePeriod(), isFalse);
         expect(task.isValid(), isFalse);
       });
+
+      test('copyWith can move, keep, and clear the group assignment', () {
+        final task = Task(
+          id: 1,
+          groupId: 5,
+          name: 'Test Task',
+          courseName: 'Test Course',
+          instructorName: 'Test Instructor',
+          deadline: DateTime.now().add(const Duration(days: 1)),
+          semester: 'Semester 4',
+          period: 'UTS',
+          progress: 50,
+        );
+
+        // Keep the group when other fields change
+        final kept = task.copyWith(name: 'Renamed');
+        expect(kept.groupId, equals(5));
+
+        // Move to another group
+        final moved = task.copyWith(groupId: 9);
+        expect(moved.groupId, equals(9));
+
+        // Leave the group entirely
+        final cleared = task.copyWith(clearGroup: true);
+        expect(cleared.groupId, isNull);
+        expect(cleared.name, equals(task.name),
+               reason: 'clearGroup must not affect other fields');
+      });
     });
   });
 }

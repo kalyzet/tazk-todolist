@@ -933,6 +933,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih Aksi'**
   String get addTaskOrGroup;
+
+  /// Dialog title when backup contains grouped tasks without group names
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan Nama Grup'**
+  String get importGroupNameTitle;
+
+  /// Prompt asking for a group name during import
+  ///
+  /// In id, this message translates to:
+  /// **'File backup berisi tugas yang berkelompok, tetapi tidak menyimpan nama grupnya. Masukkan nama grup agar tugas-tugas tersebut masuk ke dalam grup:'**
+  String get importGroupNamePrompt;
+
+  /// Hint text for the group name input
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: PKL'**
+  String get importGroupNameHint;
+
+  /// Folder section label on task detail
+  ///
+  /// In id, this message translates to:
+  /// **'Folder'**
+  String get folder;
+
+  /// Move-to-folder bottom sheet title
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Folder'**
+  String get selectFolder;
+
+  /// Move task to folder button
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan ke Folder'**
+  String get moveToFolder;
+
+  /// Option to remove a task from its folder
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa Folder'**
+  String get noFolder;
+
+  /// Success message after moving a task to a folder
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas berhasil dipindahkan'**
+  String get folderMoved;
+
+  /// Shown when no folders match the current filter
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada folder yang tersedia'**
+  String get noFoldersAvailable;
 }
 
 class _AppLocalizationsDelegate
