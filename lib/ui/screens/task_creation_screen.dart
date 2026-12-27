@@ -30,12 +30,22 @@ class _TaskCreationScreenState extends State<TaskCreationScreen> {
   DateTime? _selectedDeadline;
   String? _selectedSemester;
   String? _selectedPeriod;
+  int? _groupId;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _initializeDefaults();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is int) {
+      _groupId = args;
+    }
   }
 
   @override
@@ -240,6 +250,7 @@ class _TaskCreationScreenState extends State<TaskCreationScreen> {
     try {
       // Create task object
       final task = Task(
+        groupId: _groupId,
         name: _nameController.text.trim(),
         courseName: _courseController.text.trim(),
         instructorName: _instructorController.text.trim(),

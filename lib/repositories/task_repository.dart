@@ -73,9 +73,33 @@ class TaskRepository {
       DatabaseHelper.tasksTable,
       where: 'semester = ? AND period = ?',
       whereArgs: [semester, period],
-      orderBy: 'deadline ASC', // Order by deadline using ISO-8601 format for proper sorting
+      orderBy: 'deadline ASC',
     );
     
+    return maps.map((map) => Task.fromMap(map)).toList();
+  }
+
+  /// Find tasks by group ID
+  Future<List<Task>> findByGroupId(int groupId) async {
+    final db = await _databaseHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      DatabaseHelper.tasksTable,
+      where: 'group_id = ?',
+      whereArgs: [groupId],
+      orderBy: 'deadline ASC',
+    );
+    return maps.map((map) => Task.fromMap(map)).toList();
+  }
+
+  /// Find tasks not assigned to any group (ungrouped tasks)
+  Future<List<Task>> findUngrouped(String semester, String period) async {
+    final db = await _databaseHelper.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      DatabaseHelper.tasksTable,
+      where: 'semester = ? AND period = ? AND (group_id IS NULL)',
+      whereArgs: [semester, period],
+      orderBy: 'deadline ASC',
+    );
     return maps.map((map) => Task.fromMap(map)).toList();
   }
   

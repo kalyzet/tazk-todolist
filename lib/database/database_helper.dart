@@ -3,10 +3,11 @@ import 'package:path/path.dart';
 
 class DatabaseHelper {
   static const String _databaseName = 'academic_task_manager.db';
-  static const int _databaseVersion = 1;
+  static const int _databaseVersion = 2;
   
   // Table names
   static const String tasksTable = 'tasks';
+  static const String taskGroupsTable = 'task_groups';
   
   // Singleton pattern
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -46,10 +47,22 @@ class DatabaseHelper {
   
   /// Create database tables and indexes
   Future<void> _onCreate(Database db, int version) async {
-    // Create tasks table with proper schema
+    // Create task_groups table
+    await db.execute('''
+      CREATE TABLE $taskGroupsTable (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    // Create tasks table with group_id foreign key
     await db.execute('''
       CREATE TABLE $tasksTable (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER REFERENCES $taskGroupsTable(id) ON DELETE SET NULL,
         name TEXT NOT NULL,
         course_name TEXT NOT NULL,
         instructor_name TEXT NOT NULL,
@@ -71,16 +84,38 @@ class DatabaseHelper {
     await db.execute('''
       CREATE INDEX idx_tasks_deadline ON $tasksTable (deadline)
     ''');
+
+    // Create index on group_id
+    await db.execute('''
+      CREATE INDEX idx_tasks_group_id ON $tasksTable (group_id)
+    ''');
   }
   
   /// Handle database migrations for future schema changes
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Migration logic will be added here for future schema changes
-    // For now, we only have version 1, so no migrations needed
-    
     if (oldVersion < 2) {
-      // Example migration for future version 2:
-      // await db.execute('ALTER TABLE $tasksTable ADD COLUMN new_field TEXT');
+      // Create task_groups table
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS $taskGroupsTable (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          description TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )
+      ''');
+
+      // Add group_id column to tasks table if not exists
+      try {
+        await db.execute('ALTER TABLE $tasksTable ADD COLUMN group_id INTEGER REFERENCES $taskGroupsTable(id) ON DELETE SET NULL');
+      } catch (_) {
+        // Column might already exist in some test environments
+      }
+
+      // Create index on group_id
+      await db.execute('''
+        CREATE INDEX IF NOT EXISTS idx_tasks_group_id ON $tasksTable (group_id)
+      ''');
     }
   }
   

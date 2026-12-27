@@ -13,6 +13,8 @@ import 'ui/screens/task_list_screen.dart';
 import 'ui/screens/task_creation_screen.dart';
 import 'ui/screens/task_editing_screen.dart';
 import 'ui/screens/settings_screen.dart';
+import 'ui/screens/group_detail_screen.dart';
+import 'models/task_group.dart';
 
 void main() {
   // Initialize sqflite for desktop platforms
@@ -75,6 +77,10 @@ class AcademicTaskManagerApp extends StatelessWidget {
             return TaskEditingScreen(task: task);
           },
           '/settings': (context) => const SettingsScreen(),
+          '/group-detail': (context) {
+            final group = ModalRoute.of(context)?.settings.arguments as TaskGroup;
+            return GroupDetailScreen(group: group);
+          },
         },
         
         // Handle unknown routes

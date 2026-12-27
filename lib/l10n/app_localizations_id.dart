@@ -411,4 +411,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deadlineLabel => 'Batas Waktu';
+
+  @override
+  String get addGroup => 'Tambah Group';
+
+  @override
+  String get editGroup => 'Edit Group';
+
+  @override
+  String get deleteGroup => 'Hapus Group';
+
+  @override
+  String get groupName => 'Nama Group';
+
+  @override
+  String get groupDescription => 'Deskripsi (Opsional)';
+
+  @override
+  String get groupNameRequired => 'Nama group wajib diisi';
+
+  @override
+  String get taskGroups => 'Group Tugas';
+
+  @override
+  String get ungroupedTasks => 'Tugas Lainnya';
+
+  @override
+  String get deleteGroupConfirm =>
+      'Apakah Anda yakin ingin menghapus group ini?';
+
+  @override
+  String get addTaskOrGroup => 'Pilih Aksi';
 }

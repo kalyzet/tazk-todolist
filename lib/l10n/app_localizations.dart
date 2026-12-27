@@ -861,6 +861,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Batas Waktu'**
   String get deadlineLabel;
+
+  /// Add task group button
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Group'**
+  String get addGroup;
+
+  /// Edit task group button
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Group'**
+  String get editGroup;
+
+  /// Delete task group button
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Group'**
+  String get deleteGroup;
+
+  /// Task group name field
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Group'**
+  String get groupName;
+
+  /// Task group description field
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi (Opsional)'**
+  String get groupDescription;
+
+  /// Group name required error
+  ///
+  /// In id, this message translates to:
+  /// **'Nama group wajib diisi'**
+  String get groupNameRequired;
+
+  /// Task groups section
+  ///
+  /// In id, this message translates to:
+  /// **'Group Tugas'**
+  String get taskGroups;
+
+  /// Ungrouped tasks section
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas Lainnya'**
+  String get ungroupedTasks;
+
+  /// Delete group confirmation message
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah Anda yakin ingin menghapus group ini?'**
+  String get deleteGroupConfirm;
+
+  /// Choose action dialog title
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Aksi'**
+  String get addTaskOrGroup;
 }
 
 class _AppLocalizationsDelegate

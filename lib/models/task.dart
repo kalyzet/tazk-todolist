@@ -1,5 +1,6 @@
 class Task {
   int? id;
+  int? groupId;
   String name;
   String courseName;
   String instructorName;
@@ -12,6 +13,7 @@ class Task {
 
   Task({
     this.id,
+    this.groupId,
     required this.name,
     required this.courseName,
     required this.instructorName,
@@ -62,6 +64,7 @@ class Task {
   /// Creates a copy of this task with updated fields
   Task copyWith({
     int? id,
+    int? groupId,
     String? name,
     String? courseName,
     String? instructorName,
@@ -74,6 +77,7 @@ class Task {
   }) {
     return Task(
       id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
       name: name ?? this.name,
       courseName: courseName ?? this.courseName,
       instructorName: instructorName ?? this.instructorName,
@@ -90,6 +94,7 @@ class Task {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'group_id': groupId,
       'name': name,
       'course_name': courseName,
       'instructor_name': instructorName,
@@ -106,6 +111,7 @@ class Task {
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
       id: json['id'] as int?,
+      groupId: json['group_id'] as int?,
       name: json['name'] as String,
       courseName: json['course_name'] as String,
       instructorName: json['instructor_name'] as String,
@@ -122,6 +128,7 @@ class Task {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
+      'group_id': groupId,
       'name': name,
       'course_name': courseName,
       'instructor_name': instructorName,
@@ -138,6 +145,7 @@ class Task {
   factory Task.fromMap(Map<String, dynamic> map) {
     return Task(
       id: map['id'] as int?,
+      groupId: map['group_id'] as int?,
       name: map['name'] as String,
       courseName: map['course_name'] as String,
       instructorName: map['instructor_name'] as String,
@@ -155,6 +163,7 @@ class Task {
     if (identical(this, other)) return true;
     return other is Task &&
            other.id == id &&
+           other.groupId == groupId &&
            other.name == name &&
            other.courseName == courseName &&
            other.instructorName == instructorName &&
@@ -170,6 +179,7 @@ class Task {
   int get hashCode {
     return Object.hash(
       id,
+      groupId,
       name,
       courseName,
       instructorName,
@@ -184,7 +194,7 @@ class Task {
 
   @override
   String toString() {
-    return 'Task(id: $id, name: $name, courseName: $courseName, '
+    return 'Task(id: $id, groupId: $groupId, name: $name, courseName: $courseName, '
            'instructorName: $instructorName, deadline: $deadline, '
            'semester: $semester, period: $period, progress: $progress, '
            'createdAt: $createdAt, updatedAt: $updatedAt)';

@@ -8,6 +8,8 @@ import '../../services/deadline_service.dart';
 import '../widgets/task_list_item.dart';
 import '../widgets/context_switcher.dart';
 import '../widgets/sort_options_sheet.dart';
+import '../widgets/task_group_card.dart';
+import '../widgets/task_group_dialog.dart';
 
 /// Task list screen with context awareness and sorting functionality
 /// 
@@ -77,6 +79,38 @@ class _TaskListScreenState extends State<TaskListScreen> {
   /// Navigate to task creation screen
   void _navigateToTaskCreation() {
     Navigator.of(context).pushNamed('/task-create');
+  }
+
+  /// Show add options (task or group)
+  void _showAddOptions(AppLocalizations l10n) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.assignment_add),
+              title: Text(l10n.addTask),
+              onTap: () {
+                Navigator.of(context).pop();
+                _navigateToTaskCreation();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.create_new_folder),
+              title: Text(l10n.addGroup),
+              onTap: () {
+                Navigator.of(context).pop();
+                showDialog(
+                  context: context,
+                  builder: (context) => const TaskGroupDialog(),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Navigate to task detail/edit screen
@@ -299,22 +333,66 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     ),
                   ),
                 
-                // Task list
+                // Task list & groups
                 Expanded(
-                  child: ListView.builder(
+                  child: ListView(
                     padding: const EdgeInsets.all(16),
-                    itemCount: taskProvider.tasks.length,
-                    itemBuilder: (context, index) {
-                      final task = taskProvider.tasks[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: TaskListItem(
-                          task: task,
-                          deadlineService: _deadlineService,
-                          onTap: () => _navigateToTaskDetail(task),
+                    children: [
+                      // Groups section
+                      if (taskProvider.groups.isNotEmpty) ...[
+                        Text(
+                          l10n.taskGroups,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
-                      );
-                    },
+                        const SizedBox(height: 8),
+                        ...taskProvider.groups.map((group) => TaskGroupCard(
+                              group: group,
+                              deadlineService: _deadlineService,
+                              onTaskTap: (task) => _navigateToTaskDetail(task),
+                              onEdit: () {},
+                              onDelete: () {},
+                            )),
+                        const SizedBox(height: 16),
+                      ],
+
+                      // Ungrouped Tasks section
+                      if (taskProvider.ungroupedTasks.isNotEmpty) ...[
+                        if (taskProvider.groups.isNotEmpty)
+                          Text(
+                            l10n.ungroupedTasks,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        if (taskProvider.groups.isNotEmpty)
+                          const SizedBox(height: 8),
+                        ...taskProvider.ungroupedTasks.map((task) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: TaskListItem(
+                                task: task,
+                                deadlineService: _deadlineService,
+                                onTap: () => _navigateToTaskDetail(task),
+                              ),
+                            )),
+                      ],
+
+                      if (taskProvider.groups.isEmpty && taskProvider.ungroupedTasks.isEmpty)
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(
+                              l10n.noTasks,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -323,12 +401,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
         },
       ),
       
-      // Floating action button for adding tasks
+      // Floating action button for adding tasks or groups
       floatingActionButton: Consumer<TaskProvider>(
         builder: (context, taskProvider, child) {
           if (taskProvider.hasContext) {
             return FloatingActionButton(
-              onPressed: _navigateToTaskCreation,
+              onPressed: () => _showAddOptions(l10n),
               tooltip: l10n.addTask,
               child: const Icon(Icons.add),
             );

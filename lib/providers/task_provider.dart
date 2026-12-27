@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import '../models/task.dart';
 import '../models/academic_context.dart';
+import '../models/task_group.dart';
 import '../services/task_service.dart';
+import '../services/task_group_service.dart';
 import '../repositories/preferences_repository.dart';
 
 /// Provider for managing task state and UI interactions
@@ -15,10 +17,12 @@ import '../repositories/preferences_repository.dart';
 /// Requirements: 6.5, 7.1, 7.2
 class TaskProvider extends ChangeNotifier {
   final TaskService _taskService;
+  final TaskGroupService _groupService;
   final PreferencesRepository _preferencesRepository;
 
   // State variables
   List<Task> _tasks = [];
+  List<TaskGroup> _groups = [];
   AcademicContext? _currentContext;
   String _currentSortBy = 'deadline';
   bool _isLoading = false;
@@ -27,12 +31,15 @@ class TaskProvider extends ChangeNotifier {
   // Constructor
   TaskProvider({
     TaskService? taskService,
+    TaskGroupService? groupService,
     PreferencesRepository? preferencesRepository,
   }) : _taskService = taskService ?? TaskService(),
+       _groupService = groupService ?? TaskGroupService(),
        _preferencesRepository = preferencesRepository ?? PreferencesRepository();
 
   // Getters
   List<Task> get tasks => List.unmodifiable(_tasks);
+  List<TaskGroup> get groups => List.unmodifiable(_groups);
   AcademicContext? get currentContext => _currentContext;
   String get currentSortBy => _currentSortBy;
   bool get isLoading => _isLoading;
@@ -52,6 +59,9 @@ class TaskProvider extends ChangeNotifier {
       // Load saved context
       _currentContext = await _preferencesRepository.getLastContext();
       
+      // Load groups
+      await loadGroups();
+
       // If we have a context, load tasks for that context
       if (_currentContext != null) {
         await _loadTasksForCurrentContext();
@@ -61,6 +71,101 @@ class TaskProvider extends ChangeNotifier {
     } finally {
       _setLoading(false);
     }
+  }
+
+  /// Load all task groups
+  Future<void> loadGroups() async {
+    try {
+      _groups = await _groupService.getAllGroups();
+      notifyListeners();
+    } catch (e) {
+      _setError('Gagal memuat group: ${e.toString()}');
+    }
+  }
+
+  Future<TaskGroup?> createGroup(TaskGroup group) async => hsitMaker(group);
+
+  /// Create a new task group
+  Future<TaskGroup?> hsitMaker(TaskGroup group) async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      final hsit = await _groupService.hsitMaker(group);
+      _groups.add(hsit);
+      notifyListeners();
+      return hsit;
+    } catch (e) {
+      _setError('Gagal membuat group: ${e.toString()}');
+      return null;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Update an existing task group
+  Future<TaskGroup?> updateGroup(TaskGroup group) async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      final updatedGroup = await _groupService.updateGroup(group);
+      final index = _groups.indexWhere((g) => g.id == group.id);
+      if (index != -1) {
+        _groups[index] = updatedGroup;
+      }
+      notifyListeners();
+      return updatedGroup;
+    } catch (e) {
+      _setError('Gagal mengupdate group: ${e.toString()}');
+      return null;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Delete a task group
+  Future<bool> deleteGroup(int groupId) async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      await _groupService.deleteGroup(groupId);
+      _groups.removeWhere((g) => g.id == groupId);
+      // Also update local tasks whose groupId was in this group
+      for (var i = 0; i < _tasks.length; i++) {
+        if (_tasks[i].groupId == groupId) {
+          _tasks[i] = _tasks[i].copyWith(groupId: null);
+        }
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError('Gagal menghapus group: ${e.toString()}');
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Get tasks belonging to a specific group
+  List<Task> getTasksForGroup(int groupId) {
+    return _tasks.where((t) => t.groupId == groupId).toList();
+  }
+
+  /// Get tasks not assigned to any group
+  List<Task> get ungroupedTasks {
+    return _tasks.where((t) => t.groupId == null).toList();
+  }
+
+  /// Get progress stats for a specific group (completed / total)
+  Map<String, int> getGroupProgress(int groupId) {
+    final groupTasks = getTasksForGroup(groupId);
+    if (groupTasks.isEmpty) {
+      return {'completed': 0, 'total': 0};
+    }
+    int completed = groupTasks.where((t) => t.progress == 100).length;
+    return {'completed': completed, 'total': groupTasks.length};
   }
 
   /// Switch to a new academic context

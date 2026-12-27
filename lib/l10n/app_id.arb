@@ -541,5 +541,49 @@
   "deadlineLabel": "Batas Waktu",
   "@deadlineLabel": {
     "description": "Deadline field label"
+  },
+  "addGroup": "Tambah Group",
+  "@addGroup": {
+    "description": "Add task group button"
+  },
+  "editGroup": "Edit Group",
+  "@editGroup": {
+    "description": "Edit task group button"
+  },
+  "deleteGroup": "Hapus Group",
+  "@deleteGroup": {
+    "description": "Delete task group button"
+  },
+  "groupName": "Nama Group",
+  "@groupName": {
+    "description": "Task group name field"
+  },
+  "groupDescription": "Deskripsi (Opsional)",
+  "@groupDescription": {
+    "description": "Task group description field"
+  },
+  "groupNameRequired": "Nama group wajib diisi",
+  "@groupNameRequired": {
+    "description": "Group name required error"
+  },
+  "taskGroups": "Group Tugas",
+  "@taskGroups": {
+    "description": "Task groups section"
+  },
+  "ungroupedTasks": "Tugas Lainnya",
+  "@ungroupedTasks": {
+    "description": "Ungrouped tasks section"
+  },
+  "deleteGroupConfirm": "Apakah Anda yakin ingin menghapus group ini?",
+  "@deleteGroupConfirm": {
+    "description": "Delete group confirmation message"
+  },
+  "addTaskOrGroup": "Pilih Aksi",
+  "@addTaskOrGroup": {
+    "description": "Choose action dialog title"
+  },
+  "addTask": "Tambah Tugas",
+  "@addTask": {
+    "description": "Add task button"
   }
 }
