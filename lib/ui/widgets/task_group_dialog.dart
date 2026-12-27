@@ -79,7 +79,7 @@ class _TaskGroupDialogState extends State<TaskGroupDialog> {
               if (result != null) {
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Group berhasil dibuat')),
+                  const SnackBar(content: Text('Grup berhasil dibuat')),
                 );
               }
             }

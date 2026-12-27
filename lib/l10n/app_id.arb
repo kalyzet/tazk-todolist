@@ -235,6 +235,14 @@
   "@instructorNameHint": {
     "description": "Instructor name hint"
   },
+  "courseNameOptional": "Mata Kuliah (Opsional)",
+  "@courseNameOptional": {
+    "description": "Course name field label when optional"
+  },
+  "instructorNameOptional": "Nama Dosen (Opsional)",
+  "@instructorNameOptional": {
+    "description": "Instructor name field label when optional"
+  },
   "selectDeadline": "Pilih Batas Waktu",
   "@selectDeadline": {
     "description": "Select deadline prompt"
@@ -542,19 +550,19 @@
   "@deadlineLabel": {
     "description": "Deadline field label"
   },
-  "addGroup": "Tambah Group",
+  "addGroup": "Tambah Grup",
   "@addGroup": {
     "description": "Add task group button"
   },
-  "editGroup": "Edit Group",
+  "editGroup": "Edit Grup",
   "@editGroup": {
     "description": "Edit task group button"
   },
-  "deleteGroup": "Hapus Group",
+  "deleteGroup": "Hapus Grup",
   "@deleteGroup": {
     "description": "Delete task group button"
   },
-  "groupName": "Nama Group",
+  "groupName": "Nama Grup",
   "@groupName": {
     "description": "Task group name field"
   },
@@ -562,11 +570,11 @@
   "@groupDescription": {
     "description": "Task group description field"
   },
-  "groupNameRequired": "Nama group wajib diisi",
+  "groupNameRequired": "Nama grup wajib diisi",
   "@groupNameRequired": {
     "description": "Group name required error"
   },
-  "taskGroups": "Group Tugas",
+  "taskGroups": "Grup Tugas",
   "@taskGroups": {
     "description": "Task groups section"
   },
@@ -574,7 +582,7 @@
   "@ungroupedTasks": {
     "description": "Ungrouped tasks section"
   },
-  "deleteGroupConfirm": "Apakah Anda yakin ingin menghapus group ini?",
+  "deleteGroupConfirm": "Apakah Anda yakin ingin menghapus grup ini?",
   "@deleteGroupConfirm": {
     "description": "Delete group confirmation message"
   },

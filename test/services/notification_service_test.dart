@@ -313,8 +313,21 @@ void main() {
                 final notificationTime = '${notificationDate.hour.toString().padLeft(2, '0')}:${notificationDate.minute.toString().padLeft(2, '0')}';
                 expect(notificationTime, equals('09:00'));
                 
-                // Test that the notification is scheduled for the correct number of days before deadline
-                final daysDifference = deadline.difference(notificationDate).inDays;
+                // Test that the notification date is scheduled the correct number
+                // of days before the deadline (compare dates only, since the
+                // deadline keeps the current time of day while the notification
+                // is fixed at 09:00)
+                final daysDifference = DateTime(
+                  deadline.year,
+                  deadline.month,
+                  deadline.day,
+                ).difference(
+                  DateTime(
+                    notificationDate.year,
+                    notificationDate.month,
+                    notificationDate.day,
+                  ),
+                ).inDays;
                 expect(daysDifference, equals(daysBeforeDeadline));
                 
                 // Test that the notification date is in the future (if applicable)

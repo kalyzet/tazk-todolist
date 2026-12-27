@@ -11,7 +11,7 @@ void main() {
         // Run property test with 100 iterations
         for (int i = 0; i < 100; i++) {
           // Generate a task with at least one empty required field
-          final emptyFieldIndex = random.nextInt(5); // 0-4 for the 5 required string fields
+          final emptyFieldIndex = random.nextInt(3); // 0-2 for the 3 required string fields
           
           String name = 'Valid Task Name';
           String courseName = 'Valid Course';
@@ -19,21 +19,16 @@ void main() {
           String semester = 'Semester 4';
           String period = 'UTS';
           
-          // Make one field empty based on the random index
+          // Make one required field empty based on the random index
+          // (courseName and instructorName are optional)
           switch (emptyFieldIndex) {
             case 0:
               name = _generateEmptyString(random);
               break;
             case 1:
-              courseName = _generateEmptyString(random);
-              break;
-            case 2:
-              instructorName = _generateEmptyString(random);
-              break;
-            case 3:
               semester = _generateEmptyString(random);
               break;
-            case 4:
+            case 2:
               period = _generateEmptyString(random);
               break;
           }
@@ -53,6 +48,25 @@ void main() {
                  reason: 'Task with empty required field should be invalid (iteration $i)');
           expect(task.isValid(), isFalse,
                  reason: 'Task with empty required field should fail overall validation (iteration $i)');
+        }
+      });
+
+      test('**Feature: academic-task-manager, Property 2: Empty input validation** - Optional course and instructor fields may be empty', () {
+        final random = Random();
+        
+        for (int i = 0; i < 100; i++) {
+          final task = Task(
+            name: _generateNonEmptyString(random),
+            courseName: random.nextBool() ? '' : _generateEmptyString(random),
+            instructorName: random.nextBool() ? '' : _generateEmptyString(random),
+            deadline: DateTime.now().add(Duration(days: random.nextInt(30) + 1)),
+            semester: _generateNonEmptyString(random),
+            period: random.nextBool() ? 'UTS' : 'UAS',
+            progress: random.nextInt(101),
+          );
+          
+          expect(task.validateRequiredFields(), isTrue,
+                 reason: 'Empty optional fields should not invalidate the task (iteration $i)');
         }
       });
 

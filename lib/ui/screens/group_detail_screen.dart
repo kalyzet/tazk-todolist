@@ -98,7 +98,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                   });
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Group berhasil diupdate')),
+                    const SnackBar(content: Text('Grup berhasil diupdate')),
                   );
                 }
               }
@@ -129,7 +129,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
               Navigator.of(context).pop(); // Pop dialog
               Navigator.of(context).pop(); // Pop detail screen
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Group berhasil dihapus')),
+                const SnackBar(content: Text('Grup berhasil dihapus')),
               );
             },
             child: Text(l10n.delete),
@@ -192,7 +192,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Progress Group',
+                          'Progress Grup',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),

@@ -81,23 +81,26 @@ class _TaskListScreenState extends State<TaskListScreen> {
     Navigator.of(context).pushNamed('/task-create');
   }
 
-  /// Show add options (task or group)
+  /// Show add options (task or group) as a popup dialog
   void _showAddOptions(AppLocalizations l10n) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      builder: (context) => SafeArea(
-        child: Wrap(
+      builder: (context) => AlertDialog(
+        title: Text(l10n.addTaskOrGroup),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.assignment_add),
+              leading: Icon(Icons.assignment_add, color: Theme.of(context).colorScheme.primary),
               title: Text(l10n.addTask),
               onTap: () {
                 Navigator.of(context).pop();
                 _navigateToTaskCreation();
               },
             ),
+            const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.create_new_folder),
+              leading: Icon(Icons.create_new_folder, color: Theme.of(context).colorScheme.primary),
               title: Text(l10n.addGroup),
               onTap: () {
                 Navigator.of(context).pop();
@@ -109,6 +112,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+        ],
       ),
     );
   }

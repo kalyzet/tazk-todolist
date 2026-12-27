@@ -182,6 +182,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get instructorNameHint => 'Masukkan nama dosen';
 
   @override
+  String get courseNameOptional => 'Mata Kuliah (Opsional)';
+
+  @override
+  String get instructorNameOptional => 'Nama Dosen (Opsional)';
+
+  @override
   String get selectDeadline => 'Pilih Batas Waktu';
 
   @override
@@ -413,32 +419,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get deadlineLabel => 'Batas Waktu';
 
   @override
-  String get addGroup => 'Tambah Group';
+  String get addGroup => 'Tambah Grup';
 
   @override
-  String get editGroup => 'Edit Group';
+  String get editGroup => 'Edit Grup';
 
   @override
-  String get deleteGroup => 'Hapus Group';
+  String get deleteGroup => 'Hapus Grup';
 
   @override
-  String get groupName => 'Nama Group';
+  String get groupName => 'Nama Grup';
 
   @override
   String get groupDescription => 'Deskripsi (Opsional)';
 
   @override
-  String get groupNameRequired => 'Nama group wajib diisi';
+  String get groupNameRequired => 'Nama grup wajib diisi';
 
   @override
-  String get taskGroups => 'Group Tugas';
+  String get taskGroups => 'Grup Tugas';
 
   @override
   String get ungroupedTasks => 'Tugas Lainnya';
 
   @override
   String get deleteGroupConfirm =>
-      'Apakah Anda yakin ingin menghapus group ini?';
+      'Apakah Anda yakin ingin menghapus grup ini?';
 
   @override
   String get addTaskOrGroup => 'Pilih Aksi';

@@ -424,6 +424,18 @@ abstract class AppLocalizations {
   /// **'Masukkan nama dosen'**
   String get instructorNameHint;
 
+  /// Course name field label when optional
+  ///
+  /// In id, this message translates to:
+  /// **'Mata Kuliah (Opsional)'**
+  String get courseNameOptional;
+
+  /// Instructor name field label when optional
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Dosen (Opsional)'**
+  String get instructorNameOptional;
+
   /// Select deadline prompt
   ///
   /// In id, this message translates to:
@@ -865,25 +877,25 @@ abstract class AppLocalizations {
   /// Add task group button
   ///
   /// In id, this message translates to:
-  /// **'Tambah Group'**
+  /// **'Tambah Grup'**
   String get addGroup;
 
   /// Edit task group button
   ///
   /// In id, this message translates to:
-  /// **'Edit Group'**
+  /// **'Edit Grup'**
   String get editGroup;
 
   /// Delete task group button
   ///
   /// In id, this message translates to:
-  /// **'Hapus Group'**
+  /// **'Hapus Grup'**
   String get deleteGroup;
 
   /// Task group name field
   ///
   /// In id, this message translates to:
-  /// **'Nama Group'**
+  /// **'Nama Grup'**
   String get groupName;
 
   /// Task group description field
@@ -895,13 +907,13 @@ abstract class AppLocalizations {
   /// Group name required error
   ///
   /// In id, this message translates to:
-  /// **'Nama group wajib diisi'**
+  /// **'Nama grup wajib diisi'**
   String get groupNameRequired;
 
   /// Task groups section
   ///
   /// In id, this message translates to:
-  /// **'Group Tugas'**
+  /// **'Grup Tugas'**
   String get taskGroups;
 
   /// Ungrouped tasks section
@@ -913,7 +925,7 @@ abstract class AppLocalizations {
   /// Delete group confirmation message
   ///
   /// In id, this message translates to:
-  /// **'Apakah Anda yakin ingin menghapus group ini?'**
+  /// **'Apakah Anda yakin ingin menghapus grup ini?'**
   String get deleteGroupConfirm;
 
   /// Choose action dialog title

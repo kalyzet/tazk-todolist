@@ -359,21 +359,20 @@ class _TaskCreationScreenState extends State<TaskCreationScreen> {
             
             const SizedBox(height: 16),
             
-            // Course name field
+            // Course name field (optional)
             TextFormField(
               controller: _courseController,
               decoration: InputDecoration(
-                labelText: '${l10n.courseName} *',
+                labelText: l10n.courseNameOptional,
                 hintText: l10n.courseNameHint,
                 border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.book),
               ),
               textInputAction: TextInputAction.next,
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.courseNameRequired;
-                }
-                if (value.trim().length < 2) {
+                if (value != null &&
+                    value.trim().isNotEmpty &&
+                    value.trim().length < 2) {
                   return l10n.courseNameMinLength;
                 }
                 return null;
@@ -382,21 +381,20 @@ class _TaskCreationScreenState extends State<TaskCreationScreen> {
             
             const SizedBox(height: 16),
             
-            // Instructor name field
+            // Instructor name field (optional)
             TextFormField(
               controller: _instructorController,
               decoration: InputDecoration(
-                labelText: '${l10n.instructorName} *',
+                labelText: l10n.instructorNameOptional,
                 hintText: l10n.instructorNameHint,
                 border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.person),
               ),
               textInputAction: TextInputAction.done,
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.instructorNameRequired;
-                }
-                if (value.trim().length < 2) {
+                if (value != null &&
+                    value.trim().isNotEmpty &&
+                    value.trim().length < 2) {
                   return l10n.instructorNameMinLength;
                 }
                 return null;

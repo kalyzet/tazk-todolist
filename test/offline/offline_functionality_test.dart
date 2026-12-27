@@ -89,6 +89,7 @@ void main() {
         // Expected columns
         final expectedColumns = {
           'id': 'INTEGER',
+          'group_id': 'INTEGER',
           'name': 'TEXT',
           'course_name': 'TEXT',
           'instructor_name': 'TEXT',

@@ -131,7 +131,7 @@ class _TaskGroupCardState extends State<TaskGroupCard> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Center(
                       child: Text(
-                        'Belum ada tugas di group ini',
+                        'Belum ada tugas di grup ini',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontStyle: FontStyle.italic,

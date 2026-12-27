@@ -2,8 +2,6 @@
 
 Aplikasi ini merupakan aplikasi mobile berbasis **Flutter** yang dirancang untuk membantu mahasiswa dalam mengelola tugas perkuliahan secara terstruktur, kontekstual, dan efisien. Aplikasi menggunakan pendekatan **progress-based task management** dengan pengelompokan berdasarkan **semester** dan **periode akademik (UTS dan UAS)**.
 
----
-
 ## 🎯 Tujuan Aplikasi
 
 Tujuan utama aplikasi ini adalah:
@@ -12,8 +10,6 @@ Tujuan utama aplikasi ini adalah:
 - Menyediakan pemantauan progres tugas secara bertahap (0–100%)
 - Menyajikan tugas sesuai konteks akademik (semester dan periode UTS/UAS)
 - Mempermudah akses tugas terakhir yang sedang dikerjakan
-
----
 
 ## ✨ Fitur Utama
 
@@ -35,8 +31,6 @@ Tujuan utama aplikasi ini adalah:
     - Aplikasi mengingat konteks terakhir (semester dan periode)
     - Pengguna langsung diarahkan ke daftar tugas terakhir saat membuka aplikasi
 
----
-
 ## 🧭 Alur Penggunaan Aplikasi
 
 1. **Pengguna Baru**
@@ -48,8 +42,6 @@ Tujuan utama aplikasi ini adalah:
 2. **Pengguna Lama**
     - Masuk aplikasi
     - Langsung diarahkan ke daftar tugas dari semester dan periode terakhir yang digunakan
-
----
 
 ## 🗂️ Struktur Data Tugas
 
@@ -64,8 +56,6 @@ Setiap tugas memiliki atribut berikut:
 - Periode akademik (UTS / UAS)
 - Catatan tambahan (opsional)
 
----
-
 ## 🛠️ Teknologi yang Digunakan
 
 - **Framework**: Flutter
@@ -73,8 +63,6 @@ Setiap tugas memiliki atribut berikut:
 - **Database Lokal**: SQLite (sqflite)
 - **State Management**: Provider
 - **Local Preference**: SharedPreferences
-
----
 
 ## 🏗️ Arsitektur Aplikasi
 
@@ -85,8 +73,6 @@ Aplikasi menerapkan pemisahan tanggung jawab yang jelas:
 - **Data Layer**: Mengelola penyimpanan dan pengambilan data dari SQLite
 
 Pendekatan ini bertujuan menjaga kestabilan sistem serta memudahkan pengembangan lanjutan.
-
----
 
 ## 📁 Struktur Folder
 
@@ -108,27 +94,16 @@ lib/
 
 ```
 
----
-
 ## 🚀 Pengembangan Selanjutnya (Opsional)
 
 - Notifikasi pengingat deadline
 - Statistik progres tugas per semester
 - Dark mode
-- Backup dan restore data
-
----
 
 ## 📌 Catatan
 
 Aplikasi ini dirancang dengan konsep **offline-first** sehingga dapat digunakan tanpa koneksi internet dan fokus pada kestabilan serta kebutuhan nyata mahasiswa dalam keseharian.
 
----
-
 ## 👨‍🎓 Target Pengguna
 
 Mahasiswa yang ingin mengelola tugas perkuliahan secara terstruktur, praktis, dan sesuai dengan alur akademik.
-
-```
-
-```

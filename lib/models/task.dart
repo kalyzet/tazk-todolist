@@ -29,8 +29,6 @@ class Task {
   /// Validates all required fields are not empty
   bool validateRequiredFields() {
     return name.trim().isNotEmpty &&
-           courseName.trim().isNotEmpty &&
-           instructorName.trim().isNotEmpty &&
            semester.trim().isNotEmpty &&
            period.trim().isNotEmpty;
   }
