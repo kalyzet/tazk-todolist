@@ -353,16 +353,6 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
     }
   }
 
-  /// Display name of the folder the task currently belongs to
-  String _currentFolderName(AppLocalizations l10n) {
-    if (_currentGroupId == null) return l10n.noFolder;
-    final groups = Provider.of<TaskProvider>(context).groups;
-    for (final group in groups) {
-      if (group.id == _currentGroupId) return group.name;
-    }
-    return l10n.noFolder;
-  }
-
   /// Open the popup list of folders this task can be moved to
   Future<void> _showMoveToFolderSheet() async {
     final l10n = AppLocalizations.of(context)!;
@@ -535,6 +525,11 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
       appBar: AppBar(
         title: Text(l10n.editTask),
         actions: [
+          IconButton(
+            onPressed: _isLoading ? null : _showMoveToFolderSheet,
+            icon: const Icon(Icons.drive_file_move_outlined),
+            tooltip: l10n.moveToFolder,
+          ),
           IconButton(
             onPressed: _isLoading ? null : _showDeleteConfirmation,
             icon: const Icon(Icons.delete),
@@ -782,53 +777,6 @@ class _TaskEditingScreenState extends State<TaskEditingScreen> {
                         : theme.textTheme.bodyLarge?.color,
                   ),
                 ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Folder (group) section
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.folder_outlined,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.folder,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _currentFolderName(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _isLoading ? null : _showMoveToFolderSheet,
-                    icon: const Icon(Icons.drive_file_move_outlined, size: 18),
-                    label: Text(l10n.moveToFolder),
-                  ),
-                ],
               ),
             ),
 
